@@ -142,10 +142,12 @@ public class ProductionPlanningService {
         for (Requirement req : product.requirements) {
             BigDecimal stock = stockByMaterialId.getOrDefault(req.rawMaterialId, BigDecimal.ZERO);
             if (stock.compareTo(BigDecimal.ZERO) <= 0) {
+                // Sem estoque para pelo menos um insumo => não é possível produzir
                 return 0;
             }
-            if (req.quantityPerUnit.compareTo(BigDecimal.ZERO) <= 0) {
-                throw new IllegalArgumentException("Quantity per unit must be positive");
+            if (req.quantityPerUnit == null || req.quantityPerUnit.compareTo(BigDecimal.ZERO) <= 0) {
+                // Dados antigos/invalidos: ignora este produto no plano (0 unidades)
+                return 0;
             }
             BigDecimal units = stock.divide(req.quantityPerUnit, 0, RoundingMode.DOWN);
             int unitsInt = units.min(BigDecimal.valueOf(Integer.MAX_VALUE)).intValue();

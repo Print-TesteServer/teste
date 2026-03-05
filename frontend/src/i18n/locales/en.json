@@ -12,6 +12,7 @@
     "stockQuantity": "Stock quantity",
     "add": "Add",
     "save": "Save",
+    "edit": "Edit",
     "delete": "Delete"
   },
   "products": {
@@ -21,7 +22,9 @@
     "price": "Price",
     "components": "Components",
     "rawMaterial": "Raw material",
-    "quantityPerUnit": "Quantity per unit"
+    "quantityPerUnit": "Quantity per unit",
+    "edit": "Edit",
+    "mustHaveComponent": "Create at least one component with quantity greater than zero"
   },
   "plan": {
     "title": "Production plan",
@@ -30,7 +33,9 @@
     "unitPrice": "Unit price",
     "quantity": "Quantity",
     "totalValue": "Total value",
-    "overallTotal": "Overall total"
+    "overallTotal": "Overall total",
+    "noItems": "No production plan could be calculated.",
+    "noItemsHint": "Make sure there are products with valid components and raw materials with stock greater than zero."
   },
   "language": {
     "pt": "Portuguese",

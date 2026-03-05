@@ -48,6 +48,10 @@ API will be available at `http://localhost:8080/api`.
 
 ### Frontend
 
+Prerequisites:
+
+- **Node.js 18+** and **npm**
+
 From `frontend/`:
 
 ```bash
@@ -71,6 +75,13 @@ docker compose up --build
 
 After the containers are up, open `http://localhost:8081` in your browser to use the application. The frontend sends `/api` requests to the backend through the internal Docker network (see `frontend/nginx.conf`).
 
+## Usage (high level)
+
+- **1. Configure raw materials**: create raw materials with stock quantity and unit cost.
+- **2. Configure products**: create products, set sale price and define the bill of materials (which raw materials and how much each one consumes).
+- **3. Run the production plan**: go to the production planning screen and request a plan. The backend calculates the combination of product quantities that **maximizes total revenue** without exceeding current stock.
+- **4. Review and adjust**: use the suggested quantities as a reference to drive real production decisions or to simulate scenarios.
+
 ## Main endpoints
 
 - `GET /api/raw-materials`
@@ -87,6 +98,7 @@ After the containers are up, open `http://localhost:8081` in your browser to use
 
 ## Tests
 
-- **Backend unit tests** (Maven): `mvn test`
-- **Frontend unit tests** (Vitest): `npm test`
+- **Backend unit tests** (Maven, Linux/macOS): `./mvnw test`
+- **Backend unit tests** (Maven, Windows PowerShell): `.\mvnw.cmd test`
+- **Frontend unit tests** (Vitest, from `frontend/`): `npm test`
 

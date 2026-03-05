@@ -1,5 +1,5 @@
 {
-  "appTitle": "Otimizador de Produção Industrial",
+  "appTitle": "IndusFlow",
   "nav": {
     "rawMaterials": "Matérias-primas",
     "products": "Produtos",
@@ -12,6 +12,7 @@
     "stockQuantity": "Quantidade em estoque",
     "add": "Adicionar",
     "save": "Salvar",
+    "edit": "Editar",
     "delete": "Excluir"
   },
   "products": {
@@ -21,7 +22,9 @@
     "price": "Valor",
     "components": "Composição",
     "rawMaterial": "Matéria-prima",
-    "quantityPerUnit": "Quantidade por unidade"
+    "quantityPerUnit": "Quantidade por unidade",
+    "edit": "Editar",
+    "mustHaveComponent": "Crie pelo menos um item na composição com quantidade maior que zero"
   },
   "plan": {
     "title": "Plano de produção",
@@ -30,7 +33,11 @@
     "unitPrice": "Preço unitário",
     "quantity": "Quantidade",
     "totalValue": "Valor total",
-    "overallTotal": "Valor total geral"
+    "overallTotal": "Valor total geral",
+    "noItems": "Nenhum plano pôde ser calculado.",
+    "noItemsHint": "Verifique se existem produtos com composição válida e matérias-primas com estoque maior que zero.",
+    "loading": "Calculando plano...",
+    "error": "Falha ao carregar plano de produção. Tente novamente."
   },
   "language": {
     "pt": "Português",

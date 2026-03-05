@@ -34,12 +34,12 @@ public class RawMaterialController {
     }
 
     @PutMapping("/{id}")
-    public RawMaterialDto update(@PathVariable Long id, @RequestBody RawMaterialDto dto) {
+    public RawMaterialDto update(@PathVariable("id") Long id, @RequestBody RawMaterialDto dto) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable("id") Long id) {
         service.delete(id);
     }
 }

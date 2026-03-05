@@ -1,62 +1,87 @@
 <template>
-  <section>
+  <section class="page">
     <h2>{{ t('products.title') }}</h2>
 
-    <form @submit.prevent="save">
-      <input v-model="form.code" :placeholder="t('products.code')" required />
-      <input v-model="form.name" :placeholder="t('products.name')" required />
-      <input
-        v-model.number="form.price"
-        type="number"
-        step="0.01"
-        :placeholder="t('products.price')"
-        required
-      />
-
-      <h3>{{ t('products.components') }}</h3>
-      <div v-for="(c, index) in form.components" :key="index" class="component-row">
-        <select v-model.number="c.rawMaterialId">
-          <option disabled value="">{{ t('products.rawMaterial') }}</option>
-          <option v-for="rm in rawMaterials" :key="rm.id" :value="rm.id">
-            {{ rm.name }}
-          </option>
-        </select>
+    <div class="card">
+      <form @submit.prevent="save">
+        <input v-model="form.code" :placeholder="t('products.code')" required />
+        <input v-model="form.name" :placeholder="t('products.name')" required />
         <input
-          v-model.number="c.quantityPerUnit"
+          v-model.number="form.price"
           type="number"
-          min="0.01"
           step="0.01"
-          :placeholder="t('products.quantityPerUnit')"
+          :placeholder="t('products.price')"
+          required
         />
-        <button type="button" @click="removeComponent(index)">x</button>
-      </div>
-      <button type="button" @click="addComponent">+</button>
 
-      <button type="submit">{{ t('rawMaterials.save') }}</button>
-    </form>
+        <h3>{{ t('products.components') }}</h3>
+        <div v-for="(c, index) in form.components" :key="index" class="component-row">
+          <select v-model.number="c.rawMaterialId">
+            <option disabled value="">{{ t('products.rawMaterial') }}</option>
+            <option v-for="rm in rawMaterials" :key="rm.id" :value="rm.id">
+              {{ rm.name }}
+            </option>
+          </select>
+          <input
+            v-model.number="c.quantityPerUnit"
+            type="number"
+            min="0.01"
+            step="0.01"
+            :placeholder="t('products.quantityPerUnit')"
+          />
+          <button type="button" @click="removeComponent(index)">x</button>
+        </div>
+        <button type="button" @click="addComponent">+</button>
 
-    <table>
-      <thead>
-        <tr>
-          <th>{{ t('products.code') }}</th>
-          <th>{{ t('products.name') }}</th>
-          <th>{{ t('products.price') }}</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="p in items" :key="p.id" @click="edit(p)">
-          <td>{{ p.code }}</td>
-          <td>{{ p.name }}</td>
-          <td>{{ p.price }}</td>
-          <td>
-            <button type="button" @click.stop="remove(p.id)">
-              {{ t('rawMaterials.delete') }}
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+        <p v-if="formError" class="form-error">
+          {{ formError }}
+        </p>
+
+        <button type="submit">{{ t('rawMaterials.save') }}</button>
+      </form>
+    </div>
+
+    <div class="card card--table">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ t('products.code') }}</th>
+            <th>{{ t('products.name') }}</th>
+            <th>{{ t('products.components') }}</th>
+            <th>{{ t('products.price') }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="p in items" :key="p.id">
+            <td>{{ p.code }}</td>
+            <td>{{ p.name }}</td>
+            <td>
+              <ul v-if="p.components && p.components.length">
+                <li
+                  v-for="c in p.components"
+                  :key="`${p.id}-${c.rawMaterialId}`"
+                >
+                  {{
+                    (rawMaterials.find((rm) => rm.id === c.rawMaterialId)?.name ||
+                      c.rawMaterialId) + ` (${c.quantityPerUnit})`
+                  }}
+                </li>
+              </ul>
+            </td>
+            <td>{{ p.price }}</td>
+            <td>
+              <button type="button" @click="edit(p)">
+                {{ t('products.edit') }}
+              </button>
+              <button type="button" @click="remove(p.id)">
+                {{ t('rawMaterials.delete') }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </template>
 
@@ -79,6 +104,7 @@ const emptyForm = {
 };
 
 const form = ref(structuredClone(emptyForm));
+const formError = ref('');
 
 async function load() {
   const [productsRes, rawMaterialsRes] = await Promise.all([
@@ -102,8 +128,12 @@ function edit(p) {
     id: p.id,
     code: p.code,
     name: p.name,
-    price: p.price,
-    components: p.components ? p.components.map((c) => ({ ...c })) : []
+    price: Number(p.price),
+    components: (p.components || []).map((c) => ({
+      rawMaterialId:
+        c.rawMaterialId ?? (c.rawMaterial && c.rawMaterial.id) ?? null,
+      quantityPerUnit: Number(c.quantityPerUnit)
+    }))
   };
 }
 
@@ -112,25 +142,53 @@ async function save() {
     (c) => c.rawMaterialId && Number(c.quantityPerUnit) > 0
   );
   if (validComponents.length === 0) {
-    alert(
+    formError.value =
       t('products.mustHaveComponent') ||
-        'Product must have at least one component with quantity > 0.'
-    );
+      'Product must have at least one component with quantity > 0.';
     return;
   }
+  formError.value = '';
   form.value.components = validComponents;
-  if (form.value.id) {
-    await api.put(`/products/${form.value.id}`, form.value);
-  } else {
-    await api.post('/products', form.value);
+  try {
+    if (form.value.id) {
+      await api.put(`/products/${form.value.id}`, form.value);
+    } else {
+      await api.post('/products', form.value);
+    }
+    form.value = structuredClone(emptyForm);
+    await load();
+  } catch (err) {
+    // Exibe detalhe também no console para facilitar o diagnóstico
+    console.error('Erro ao salvar produto', err?.response?.data || err);
+    alert(
+      err?.response?.data?.message ||
+        t('products.saveError') ||
+        'Erro ao salvar produto.'
+    );
   }
-  form.value = structuredClone(emptyForm);
-  await load();
 }
 
 async function remove(id) {
-  await api.delete(`/products/${id}`);
-  await load();
+  if (
+    !confirm(
+      t('products.confirmDelete') ||
+        'Tem certeza que deseja excluir este produto?'
+    )
+  ) {
+    return;
+  }
+  try {
+    await api.delete(`/products/${id}`);
+    await load();
+  } catch (err) {
+    // Exibe detalhe também no console para facilitar o diagnóstico
+    console.error('Erro ao excluir produto', err?.response?.data || err);
+    alert(
+      err?.response?.data?.message ||
+        t('products.deleteError') ||
+        'Erro ao excluir produto.'
+    );
+  }
 }
 
 onMounted(load);

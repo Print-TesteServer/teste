@@ -3,6 +3,7 @@ package com.example.factory.service;
 import com.example.factory.domain.RawMaterial;
 import com.example.factory.dto.RawMaterialDto;
 import com.example.factory.repository.RawMaterialRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -40,7 +41,11 @@ public class RawMaterialService {
     }
 
     public void delete(Long id) {
-        repository.deleteById(id);
+        try {
+            repository.deleteById(id);
+        } catch (DataIntegrityViolationException ex) {
+            throw new IllegalArgumentException("Cannot delete raw material that is used by products");
+        }
     }
 
     private RawMaterialDto toDto(RawMaterial e) {

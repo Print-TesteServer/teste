@@ -1,1 +1,3 @@
 com\example\factory\service\ProductionPlanningServiceTest.class
+com\example\factory\service\RawMaterialServiceTest.class
+com\example\factory\service\ProductServiceTest.class
