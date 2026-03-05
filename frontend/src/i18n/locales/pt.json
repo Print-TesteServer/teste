@@ -1,0 +1,40 @@
+{
+  "appTitle": "Otimizador de Produção Industrial",
+  "nav": {
+    "rawMaterials": "Matérias-primas",
+    "products": "Produtos",
+    "plan": "Plano de produção"
+  },
+  "rawMaterials": {
+    "title": "Matérias-primas",
+    "code": "Código",
+    "name": "Nome",
+    "stockQuantity": "Quantidade em estoque",
+    "add": "Adicionar",
+    "save": "Salvar",
+    "delete": "Excluir"
+  },
+  "products": {
+    "title": "Produtos",
+    "code": "Código",
+    "name": "Nome",
+    "price": "Valor",
+    "components": "Composição",
+    "rawMaterial": "Matéria-prima",
+    "quantityPerUnit": "Quantidade por unidade"
+  },
+  "plan": {
+    "title": "Plano de produção",
+    "calculate": "Calcular plano",
+    "product": "Produto",
+    "unitPrice": "Preço unitário",
+    "quantity": "Quantidade",
+    "totalValue": "Valor total",
+    "overallTotal": "Valor total geral"
+  },
+  "language": {
+    "pt": "Português",
+    "en": "Inglês"
+  }
+}
+

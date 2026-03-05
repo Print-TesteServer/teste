@@ -1,0 +1,40 @@
+{
+  "appTitle": "Industrial Production Planner",
+  "nav": {
+    "rawMaterials": "Raw materials",
+    "products": "Products",
+    "plan": "Production plan"
+  },
+  "rawMaterials": {
+    "title": "Raw materials",
+    "code": "Code",
+    "name": "Name",
+    "stockQuantity": "Stock quantity",
+    "add": "Add",
+    "save": "Save",
+    "delete": "Delete"
+  },
+  "products": {
+    "title": "Products",
+    "code": "Code",
+    "name": "Name",
+    "price": "Price",
+    "components": "Components",
+    "rawMaterial": "Raw material",
+    "quantityPerUnit": "Quantity per unit"
+  },
+  "plan": {
+    "title": "Production plan",
+    "calculate": "Calculate plan",
+    "product": "Product",
+    "unitPrice": "Unit price",
+    "quantity": "Quantity",
+    "totalValue": "Total value",
+    "overallTotal": "Overall total"
+  },
+  "language": {
+    "pt": "Portuguese",
+    "en": "English"
+  }
+}
+
