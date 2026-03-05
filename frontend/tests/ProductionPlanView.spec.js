@@ -37,8 +37,10 @@ describe('ProductionPlanView', () => {
     await wrapper.find('button').trigger('click');
     await Promise.resolve();
 
-    expect(wrapper.text()).toContain('Product 1');
-    expect(wrapper.text()).toContain('200.00');
+    const text = wrapper.text().replace(/\u00a0/g, ' ');
+
+    expect(text).toContain('Product 1');
+    expect(text).toContain('R$ 200,00');
   });
 });
 

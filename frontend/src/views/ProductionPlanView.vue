@@ -27,7 +27,11 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="item in items" :key="item.productId">
+          <tr
+            v-for="item in items"
+            :key="item.productId"
+            :class="{ 'row--best': bestItem && item.productId === bestItem.productId }"
+          >
             <td>
               {{ item.productCode }} - {{ item.productName }}
               <ul v-if="item.materials && item.materials.length">
@@ -51,6 +55,37 @@
         {{ t('plan.overallTotal') }}:
         <strong>{{ formatMoney(overallTotal) }}</strong>
       </p>
+      <p v-if="bestItem" class="best-product">
+        {{ t('plan.bestProduct') }}:
+        <strong>
+          {{ bestItem.productCode }} - {{ bestItem.productName }}
+        </strong>
+        ({{ t('plan.totalValue') }}: {{ formatMoney(bestItem.totalValue) }})
+      </p>
+      <p
+        v-if="
+          bestItem &&
+          blockedBestProduct &&
+          Number(blockedBestProduct.price) > Number(bestItem.unitPrice)
+        "
+        class="blocked-product"
+      >
+        {{ t('plan.blockedBetterProduct') }}:
+        <strong>
+          {{ blockedBestProduct.code }} - {{ blockedBestProduct.name }}
+        </strong>
+        ({{ t('plan.unitPrice') }}: {{ formatMoney(blockedBestProduct.price) }})
+        <span v-if="blockedBestMaterials && blockedBestMaterials.length">
+          —
+          {{ t('plan.missingMaterials') }}:
+          {{
+            blockedBestMaterials
+              .map((m) => m.code || m.name || '')
+              .filter(Boolean)
+              .join(', ')
+          }}
+        </span>
+      </p>
     </div>
 
     <div v-else-if="hasLoaded && !error" class="card">
@@ -65,7 +100,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api from '../services/api';
 
@@ -76,17 +111,37 @@ const overallTotal = ref(0);
 const loading = ref(false);
 const error = ref('');
 const hasLoaded = ref(false);
+const blockedBestProduct = ref(null);
+const blockedBestMaterials = ref([]);
+
+const bestItem = computed(() => {
+  if (!items.value.length) {
+    return null;
+  }
+  return items.value.reduce(
+    (best, item) =>
+      Number(item.totalValue) > Number(best.totalValue) ? item : best,
+    items.value[0]
+  );
+});
 
 async function loadPlan() {
   loading.value = true;
   error.value = '';
   try {
-    const { data } = await api.get('/production-plan');
-    items.value = data;
-    overallTotal.value = data.reduce(
+    const [planRes, productsRes, rawMaterialsRes] = await Promise.all([
+      api.get('/production-plan'),
+      api.get('/products'),
+      api.get('/raw-materials')
+    ]);
+
+    items.value = planRes.data;
+    overallTotal.value = planRes.data.reduce(
       (sum, item) => sum + Number(item.totalValue),
       0
     );
+
+    computeBlockedBest(productsRes.data, rawMaterialsRes.data);
     hasLoaded.value = true;
   } catch (e) {
     // Log para ajudar a enxergar mensagens detalhadas do backend
@@ -100,9 +155,67 @@ async function loadPlan() {
   }
 }
 
+const currencyFormatter = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL'
+});
+
 function formatMoney(value) {
   const num = Number(value) || 0;
-  return num.toFixed(2);
+  return currencyFormatter.format(num);
+}
+
+function computeBlockedBest(products, rawMaterials) {
+  const blocked = [];
+
+  products.forEach((p) => {
+    if (!p.components || !p.components.length) {
+      return;
+    }
+
+    let canProduce = true;
+    const missing = [];
+
+    p.components.forEach((c) => {
+      const rawMaterialId =
+        c.rawMaterialId ?? (c.rawMaterial && c.rawMaterial.id);
+      const quantityPerUnit = Number(c.quantityPerUnit || 0);
+
+      if (!rawMaterialId || quantityPerUnit <= 0) {
+        canProduce = false;
+        return;
+      }
+
+      const rm = rawMaterials.find((r) => r.id === rawMaterialId);
+      if (!rm) {
+        canProduce = false;
+        return;
+      }
+
+      const stock = Number(rm.stockQuantity || 0);
+      if (stock < quantityPerUnit) {
+        canProduce = false;
+        missing.push({ code: rm.code, name: rm.name });
+      }
+    });
+
+    if (!canProduce) {
+      blocked.push({ product: p, missingMaterials: missing });
+    }
+  });
+
+  if (!blocked.length) {
+    blockedBestProduct.value = null;
+    blockedBestMaterials.value = [];
+    return;
+  }
+
+  const mostValuable = blocked.reduce((best, entry) =>
+    Number(entry.product.price) > Number(best.product.price) ? entry : best
+  );
+
+  blockedBestProduct.value = mostValuable.product;
+  blockedBestMaterials.value = mostValuable.missingMaterials || [];
 }
 </script>
 

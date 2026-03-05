@@ -24,7 +24,10 @@
     "rawMaterial": "Raw material",
     "quantityPerUnit": "Quantity per unit",
     "edit": "Edit",
-    "mustHaveComponent": "Create at least one component with quantity greater than zero"
+    "mustHaveComponent": "Create at least one component with quantity greater than zero",
+    "availability": "Availability",
+    "canProduce": "Can produce",
+    "cannotProduce": "Insufficient stock"
   },
   "plan": {
     "title": "Production plan",
@@ -35,7 +38,12 @@
     "totalValue": "Total value",
     "overallTotal": "Overall total",
     "noItems": "No production plan could be calculated.",
-    "noItemsHint": "Make sure there are products with valid components and raw materials with stock greater than zero."
+    "noItemsHint": "Make sure there are products with valid components and raw materials with stock greater than zero.",
+    "perUnit": "per unit",
+    "bestProduct": "Best product option",
+    "bestProductHint": "Product that yields the highest total value in this plan.",
+    "blockedBetterProduct": "There is a more valuable product, but with insufficient stock",
+    "missingMaterials": "missing raw materials"
   },
   "language": {
     "pt": "Portuguese",

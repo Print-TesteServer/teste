@@ -24,7 +24,10 @@
     "rawMaterial": "Matéria-prima",
     "quantityPerUnit": "Quantidade por unidade",
     "edit": "Editar",
-    "mustHaveComponent": "Crie pelo menos um item na composição com quantidade maior que zero"
+    "mustHaveComponent": "Crie pelo menos um item na composição com quantidade maior que zero",
+    "availability": "Disponibilidade",
+    "canProduce": "Pode produzir",
+    "cannotProduce": "Estoque insuficiente"
   },
   "plan": {
     "title": "Plano de produção",
@@ -37,7 +40,12 @@
     "noItems": "Nenhum plano pôde ser calculado.",
     "noItemsHint": "Verifique se existem produtos com composição válida e matérias-primas com estoque maior que zero.",
     "loading": "Calculando plano...",
-    "error": "Falha ao carregar plano de produção. Tente novamente."
+    "error": "Falha ao carregar plano de produção. Tente novamente.",
+    "perUnit": "por unidade",
+    "bestProduct": "Melhor opção de produto",
+    "bestProductHint": "Produto que gera o maior valor total dentro deste plano.",
+    "blockedBetterProduct": "Existe um produto com valor maior, mas sem estoque suficiente",
+    "missingMaterials": "matérias-primas em falta"
   },
   "language": {
     "pt": "Português",

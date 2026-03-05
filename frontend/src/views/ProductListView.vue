@@ -47,6 +47,7 @@
           <tr>
             <th>{{ t('products.code') }}</th>
             <th>{{ t('products.name') }}</th>
+            <th>{{ t('products.availability') }}</th>
             <th>{{ t('products.components') }}</th>
             <th>{{ t('products.price') }}</th>
             <th></th>
@@ -56,6 +57,20 @@
           <tr v-for="p in items" :key="p.id">
             <td>{{ p.code }}</td>
             <td>{{ p.name }}</td>
+            <td>
+              <span
+                :class="[
+                  'badge',
+                  hasSufficientMaterials(p) ? 'badge--ok' : 'badge--low'
+                ]"
+              >
+                {{
+                  hasSufficientMaterials(p)
+                    ? t('products.canProduce')
+                    : t('products.cannotProduce')
+                }}
+              </span>
+            </td>
             <td>
               <ul v-if="p.components && p.components.length">
                 <li
@@ -69,7 +84,7 @@
                 </li>
               </ul>
             </td>
-            <td>{{ p.price }}</td>
+            <td>{{ formatMoney(p.price) }}</td>
             <td>
               <button type="button" @click="edit(p)">
                 {{ t('products.edit') }}
@@ -106,6 +121,16 @@ const emptyForm = {
 const form = ref(structuredClone(emptyForm));
 const formError = ref('');
 
+const currencyFormatter = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL'
+});
+
+function formatMoney(value) {
+  const num = Number(value) || 0;
+  return currencyFormatter.format(num);
+}
+
 async function load() {
   const [productsRes, rawMaterialsRes] = await Promise.all([
     api.get('/products'),
@@ -113,6 +138,26 @@ async function load() {
   ]);
   items.value = productsRes.data;
   rawMaterials.value = rawMaterialsRes.data;
+}
+
+function hasSufficientMaterials(product) {
+  if (!product.components || !product.components.length) {
+    return false;
+  }
+  return product.components.every((c) => {
+    const rawMaterialId =
+      c.rawMaterialId ?? (c.rawMaterial && c.rawMaterial.id);
+    const quantityPerUnit = Number(c.quantityPerUnit || 0);
+    if (!rawMaterialId || quantityPerUnit <= 0) {
+      return false;
+    }
+    const rm = rawMaterials.value.find((r) => r.id === rawMaterialId);
+    if (!rm) {
+      return false;
+    }
+    const stock = Number(rm.stockQuantity || 0);
+    return stock >= quantityPerUnit;
+  });
 }
 
 function addComponent() {
